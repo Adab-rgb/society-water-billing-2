@@ -7,7 +7,7 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 
 load_dotenv()
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder="../templates")
 app.secret_key = os.getenv("SECRET_KEY", "viva-demo-key")
 
 USERS = {
