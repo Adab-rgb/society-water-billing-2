@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block page_title %}Suppliers{% endblock %}
+{% block page_subtitle %}Water tanker suppliers and their details{% endblock %}
+{% block topbar_action %}
+  <button class="btn btn-primary" onclick="document.getElementById('add-modal').classList.add('open')">
+    + Add Supplier
+  </button>
+{% endblock %}
+
+{% block content %}
+{% if rows %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Vehicle No</th>
+        <th>Phone</th>
+        <th>Capacity</th>
+        <th>Rate / KL</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="muted">#{{ r.supplier_id }}</td>
+        <td><strong>{{ r.name }}</strong></td>
+        <td><code style="font-size:12px;background:var(--bg);padding:2px 6px;border-radius:4px">{{ r.vehicle_no }}</code></td>
+        <td class="muted">{{ r.phone }}</td>
+        <td>{{ "{:,}".format(r.capacity_litres) }} L</td>
+        <td class="money">₹{{ r.rate_per_kl }} / KL</td>
+        <td>
+          <span class="badge badge-{{ 'active' if r.is_active else 'inactive' }}">
+            {{ 'Active' if r.is_active else 'Inactive' }}
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><p>No suppliers added yet.</p></div>
+{% endif %}
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Supplier</h3>
+      <button class="modal-close" onclick="document.getElementById('add-modal').classList.remove('open')">×</button>
+    </div>
+    <form method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Supplier Name *</label>
+          <input name="name" class="form-control" required placeholder="e.g. Jal Seva Tankers">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone *</label>
+          <input name="phone" class="form-control" required placeholder="10-digit number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vehicle Number *</label>
+          <input name="vehicle_no" class="form-control" required placeholder="e.g. PB10AA1234">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tank Capacity (Litres) *</label>
+          <input name="capacity_litres" type="number" min="1" class="form-control" required placeholder="e.g. 10000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rate per KL (₹) *</label>
+          <input name="rate_per_kl" type="number" step="0.01" min="0" class="form-control" required placeholder="e.g. 180">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('add-modal').classList.remove('open')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Supplier</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

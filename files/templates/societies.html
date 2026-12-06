@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Societies{% endblock %}
+{% block page_title %}Societies{% endblock %}
+{% block page_subtitle %}Registered residential societies{% endblock %}
+{% block topbar_action %}
+  <button class="btn btn-primary" onclick="document.getElementById('add-modal').classList.add('open')">
+    + Add Society
+  </button>
+{% endblock %}
+
+{% block content %}
+{% if rows %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Address</th>
+        <th>City</th>
+        <th>Phone</th>
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="muted">#{{ r.society_id }}</td>
+        <td><strong>{{ r.name }}</strong></td>
+        <td class="muted">{{ r.address }}</td>
+        <td>{{ r.city }}</td>
+        <td class="muted">{{ r.contact_phone or '—' }}</td>
+        <td class="muted">{{ r.created_at.strftime('%d %b %Y') if r.created_at else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>No societies added yet. Click <strong>Add Society</strong> to get started.</p>
+</div>
+{% endif %}
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Society</h3>
+      <button class="modal-close" onclick="document.getElementById('add-modal').classList.remove('open')">×</button>
+    </div>
+    <form method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Society Name *</label>
+          <input name="name" class="form-control" required placeholder="e.g. Green Valley Residency">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address *</label>
+          <input name="address" class="form-control" required placeholder="e.g. Sector 21">
+        </div>
+        <div class="form-group">
+          <label class="form-label">City *</label>
+          <input name="city" class="form-control" required placeholder="e.g. Chandigarh">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contact Phone</label>
+          <input name="contact_phone" class="form-control" placeholder="Optional">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('add-modal').classList.remove('open')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Society</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Society Water Billing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #0F1F3D;
+      --navy-mid: #1A3260;
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text);
+    }
+    .login-card {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      padding: 32px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .logo-mark {
+      width: 42px;
+      height: 42px;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; color: var(--navy); }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .role-tab {
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .role-tab:hover { border-color: var(--blue); }
+    .role-tab.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .role-tab .role-title { font-size: 13px; font-weight: 600; display: block; }
+    .role-tab .role-sub { font-size: 10px; color: var(--muted); display: block; margin-top: 2px; }
+    .role-tab.active .role-sub { color: var(--blue); }
+
+    .role-fields { display: none; }
+    .role-fields.active { display: block; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      background: #fff;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 11px;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-submit:hover { background: #1D4ED8; }
+
+    .flash {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .flash.err { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+    .flash.ok { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+
+    .demo-box {
+      margin-top: 18px;
+      padding: 12px;
+      background: #F8FAFC;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .demo-box strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo-mark">💧</div>
+      <div>
+        <h1>WaterBill Portal</h1>
+        <p id="portalSubtitle">Sign in to your account</p>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+      <input type="hidden" name="role" id="roleInput" value="{{ selected_role or 'user' }}">
+
+      <div class="role-tabs">
+        <div class="role-tab {% if selected_role == 'company' %}active{% endif %}" onclick="selectRole('company', this)">
+          <span class="role-title">Company</span>
+          <span class="role-sub">Supply Water</span>
+        </div>
+        <div class="role-tab {% if selected_role == 'govt' %}active{% endif %}" onclick="selectRole('govt', this)">
+          <span class="role-title">Government</span>
+          <span class="role-sub">Track Orders</span>
+        </div>
+        <div class="role-tab {% if not selected_role or selected_role == 'user' %}active{% endif %}" onclick="selectRole('user', this)">
+          <span class="role-title">User</span>
+          <span class="role-sub">Book Slot</span>
+        </div>
+      </div>
+
+      <!-- Company-specific fields -->
+      <div id="fields-company" class="role-fields {% if selected_role == 'company' %}active{% endif %}">
+        <div class="form-group">
+          <label for="company_id">Company / Supplier ID</label>
+          <input type="text" id="company_id" name="company_id" placeholder="e.g. SUP-101">
+        </div>
+        <div class="form-group">
+          <label for="company_name">Company Name</label>
+          <input type="text" id="company_name" name="company_name" placeholder="e.g. AquaPure Tankers">
+        </div>
+      </div>
+
+      <!-- Government-specific fields -->
+      <div id="fields-govt" class="role-fields {% if selected_role == 'govt' %}active{% endif %}">
+        <div class="form-group">
+          <label for="govt_id">Official Govt ID</label>
+          <input type="text" id="govt_id" name="govt_id" placeholder="e.g. GOV-2026">
+        </div>
+        <div class="form-group">
+          <label for="department">Department</label>
+          <select id="department" name="department">
+            <option value="Water Resources">Water Resources</option>
+            <option value="Municipal Supply">Municipal Supply</option>
+            <option value="Audit & Billing">Audit & Billing</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- User-specific fields -->
+      <div id="fields-user" class="role-fields {% if not selected_role or selected_role == 'user' %}active{% endif %}">
+        <div class="form-group">
+          <label for="username">Resident Username</label>
+          <input type="text" id="username" name="username" placeholder="e.g. user">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter password" required>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Sign In</button>
+    </form>
+
+    <div class="demo-box">
+      <strong>Demo Credentials</strong> (click a role tab to auto-fill):<br>
+      • <strong>Company:</strong> ID <code>SUP-101</code> / <code>company123</code><br>
+      • <strong>Government:</strong> ID <code>GOV-2026</code> / <code>govt123</code><br>
+      • <strong>User:</strong> <code>user</code> / <code>user123</code>
+    </div>
+  </div>
+
+  <script>
+    const roleConfig = {
+      company: {
+        subtitle: 'Water Supplier & Fleet Portal',
+        btn: 'Sign In as Water Company',
+        fill: () => {
+          document.getElementById('company_id').value = 'SUP-101';
+          document.getElementById('company_name').value = 'AquaPure Tankers';
+          document.getElementById('password').value = 'company123';
+        }
+      },
+      govt: {
+        subtitle: 'Government Order & Audit Portal',
+        btn: 'Sign In as Govt Official',
+        fill: () => {
+          document.getElementById('govt_id').value = 'GOV-2026';
+          document.getElementById('department').value = 'Water Resources';
+          document.getElementById('password').value = 'govt123';
+        }
+      },
+      user: {
+        subtitle: 'Resident Water Booking Portal',
+        btn: 'Sign In as Resident',
+        fill: () => {
+          document.getElementById('username').value = 'user';
+          document.getElementById('password').value = 'user123';
+        }
+      }
+    };
+
+    function selectRole(role, el) {
+      document.getElementById('roleInput').value = role;
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+
+      document.querySelectorAll('.role-fields').forEach(f => f.classList.remove('active'));
+      document.getElementById('fields-' + role).classList.add('active');
+
+      document.getElementById('portalSubtitle').textContent = roleConfig[role].subtitle;
+      document.getElementById('submitBtn').textContent = roleConfig[role].btn;
+      roleConfig[role].fill();
+    }
+  </script>
+</body>
+</html>

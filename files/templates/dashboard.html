@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if role == 'company' %}Supplier Dashboard{% elif role == 'govt' %}Government Oversight{% else %}Resident Dashboard{% endif %}
+{% endblock %}
+{% block page_title %}
+  {% if role == 'company' %}Water Supply Company Dashboard{% elif role == 'govt' %}Government Order & Audit Dashboard{% else %}Resident Water Portal{% endif %}
+{% endblock %}
+{% block page_subtitle %}
+  {% if role == 'company' %}Manage tanker deliveries, fleet capacity, and incoming water orders{% elif role == 'govt' %}Track all water tanker orders, billing, and outstanding dues{% else %}Book water tanker appointments and view your billing status{% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+  {% if role == 'company' %}
+    <a href="/deliveries" class="btn btn-primary">+ Record Delivery</a>
+    <a href="/suppliers" class="btn btn-ghost">Manage Fleet & Suppliers</a>
+    <a href="/bookings" class="btn btn-ghost">View Incoming Orders</a>
+  {% elif role == 'govt' %}
+    <a href="/bookings" class="btn btn-primary">Track All Orders</a>
+    <a href="/reports/outstanding" class="btn btn-ghost">Outstanding Report</a>
+    <a href="/bills" class="btn btn-ghost">Bills & Revenue</a>
+  {% else %}
+    <a href="/bookings" class="btn btn-primary">+ Book Water Appointment</a>
+    <a href="/bills" class="btn btn-ghost">View & Pay Bills</a>
+  {% endif %}
+</div>
+<!-- STAT CARDS -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">Societies</div>
+    <div class="stat-value">{{ stats.societies }}</div>
+    <div class="stat-sub">Registered</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Households</div>
+    <div class="stat-value">{{ stats.households }}</div>
+    <div class="stat-sub">Across all societies</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Suppliers</div>
+    <div class="stat-value">{{ stats.suppliers }}</div>
+    <div class="stat-sub">Available for bookings</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-label">Pending Bookings</div>
+    <div class="stat-value">{{ stats.pending_bookings }}</div>
+    <div class="stat-sub">Awaiting confirmation</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Total Billed</div>
+    <div class="stat-value money">₹{{ "{:,.0f}".format(stats.billed) }}</div>
+    <div class="stat-sub">All time</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Collected</div>
+    <div class="stat-value money">₹{{ "{:,.0f}".format(stats.collected) }}</div>
+    <div class="stat-sub">Payments received</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-label">Outstanding</div>
+    <div class="stat-value money">₹{{ "{:,.0f}".format(stats.outstanding) }}</div>
+    <div class="stat-sub">Dues pending</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- RECENT BOOKINGS -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <div class="card-title">
+      Recent Bookings
+      <a href="/bookings" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    {% if recent %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Society / Flat</th>
+            <th>Resident</th>
+            <th>Supplier</th>
+            <th>Litres</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent %}
+          <tr>
+            <td class="muted">#{{ r.booking_id }}</td>
+            <td><strong>{{ r.society_name }}</strong><br><span style="color:var(--muted);font-size:12px">{{ r.flat_no }}</span></td>
+            <td>{{ r.resident_name }}</td>
+            <td>{{ r.supplier_name }}</td>
+            <td>{{ "{:,}".format(r.requested_litres) }} L</td>
+            <td class="muted">{{ r.booking_date }}</td>
+            <td><span class="badge badge-{{ r.status | lower }}">{{ r.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><p>No bookings yet.</p></div>
+    {% endif %}
+  </div>
+
+  <!-- OUTSTANDING DUES -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <div class="card-title">
+      Outstanding Dues
+      <a href="/reports/outstanding" class="btn btn-ghost btn-sm">Full report</a>
+    </div>
+    {% if dues %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Society</th>
+            <th>Flat</th>
+            <th>Resident</th>
+            <th class="text-right">Billed</th>
+            <th class="text-right">Paid</th>
+            <th class="text-right">Outstanding</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in dues %}
+          <tr>
+            <td>{{ d.society_name }}</td>
+            <td>{{ d.flat_no }}</td>
+            <td>{{ d.resident_name }}</td>
+            <td class="text-right money">₹{{ "{:,.2f}".format(d.billed) }}</td>
+            <td class="text-right money green">₹{{ "{:,.2f}".format(d.paid) }}</td>
+            <td class="text-right money red">₹{{ "{:,.2f}".format(d.outstanding) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><p>🎉 No outstanding dues. All bills are cleared.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

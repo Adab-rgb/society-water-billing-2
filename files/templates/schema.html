@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Schema{% endblock %}
+{% block page_title %}Database Schema{% endblock %}
+{% block page_subtitle %}7 tables, 3NF normalized{% endblock %}
+
+{% block content %}
+{% set tables = [
+  ("society",   "society_id",   "—",                              "NOT NULL on name, address, city"),
+  ("household", "household_id", "society_id → society",           "UNIQUE (society_id, flat_no)"),
+  ("supplier",  "supplier_id",  "—",                              "UNIQUE (vehicle_no), CHECK (capacity_litres > 0), CHECK (rate_per_kl >= 0)"),
+  ("booking",   "booking_id",   "household_id, supplier_id",      "ENUM status, CHECK (requested_litres > 0)"),
+  ("delivery",  "delivery_id",  "booking_id → booking",           "UNIQUE (booking_id), CHECK (delivered_litres > 0)"),
+  ("bill",      "bill_id",      "household_id, delivery_id",      "UNIQUE (delivery_id), ENUM status, CHECK (amount >= 0)"),
+  ("payment",   "payment_id",   "bill_id → bill",                 "ENUM method, CHECK (amount > 0)"),
+] %}
+
+<div class="card">
+  <div class="card-title">Relational Schema (3NF)</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Table</th>
+          <th>Primary Key</th>
+          <th>Foreign Keys</th>
+          <th>Key Constraints</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for name, pk, fk, constraints in tables %}
+        <tr>
+          <td><code style="font-size:13px;background:var(--bg);padding:2px 7px;border-radius:4px">{{ name }}</code></td>
+          <td class="muted">{{ pk }}</td>
+          <td class="muted">{{ fk }}</td>
+          <td style="font-size:12.5px;color:var(--muted)">{{ constraints }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-title">DBMS Concepts Covered</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Concept</th><th>Implementation</th></tr></thead>
+      <tbody>
+        <tr><td>ER / 3NF</td><td class="muted">7 tables, no repeating groups, no transitive dependencies</td></tr>
+        <tr><td>PK / FK</td><td class="muted">Every table; ON DELETE RESTRICT</td></tr>
+        <tr><td>UNIQUE</td><td class="muted">(society_id, flat_no), vehicle_no, one delivery per booking</td></tr>
+        <tr><td>CHECK</td><td class="muted">litres &gt; 0, rate ≥ 0, amount &gt; 0</td></tr>
+        <tr><td>ENUM</td><td class="muted">booking status, bill status, payment method</td></tr>
+        <tr><td>VIEW</td><td class="muted">v_outstanding, v_booking_details</td></tr>
+        <tr><td>PROCEDURE + Transaction</td><td class="muted">sp_record_delivery — atomically records delivery and creates bill</td></tr>
+        <tr><td>TRIGGER</td><td class="muted">trg_after_payment — sets UNPAID / PARTIAL / PAID automatically</td></tr>
+        <tr><td><strong>CURSOR</strong></td><td class="muted">sp_print_outstanding_summary — iterates households row-by-row</td></tr>
+        <tr><td>JOIN / Aggregate</td><td class="muted">Dashboard queries, v_outstanding aggregates per household</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
